@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Box review</title>
+<style>
+:root{--bg:#15171a;--panel:#1d2024;--line:#2c3036;--text:#e6e8eb;--dim:#8b929b;--acc:#4da3ff;--bad:#ff5a5a;--ok:#39c46b}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,"Segoe UI","Malgun Gothic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+header h1{font-size:14px;margin:0;font-weight:600}
+.tabs{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tabs button{background:none;border:0;color:var(--dim);padding:5px 12px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--acc);color:#fff}
+.stat{color:var(--dim)}.stat b{color:var(--text);font-weight:600}
+.sp{flex:1}
+button.b{background:#2a2e34;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 11px;cursor:pointer;font:inherit}
+button.b:hover{border-color:var(--acc)}button.b.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#save{font-size:12px;color:var(--dim);min-width:92px;text-align:right}#save.err{color:var(--bad)}
+main{flex:1;display:flex;min-height:0}
+aside{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside .sec{padding:10px 12px;border-bottom:1px solid var(--line)}
+aside h2{font-size:11px;letter-spacing:.04em;color:var(--dim);margin:0 0 6px;font-weight:600}
+select,input[type=text]{width:100%;background:#121417;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:5px 6px;font:inherit}
+#list{flex:1;overflow:auto;min-height:0}
+#list div{padding:4px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-size:12px;display:flex;gap:6px}
+#list div:hover{background:#252930}#list div.cur{background:#263647;color:var(--text)}
+#list .d{width:8px;height:8px;border-radius:50%;background:#3a3f47;flex:none;margin-top:5px}#list .rv .d{background:var(--ok)}
+#list .dr{text-decoration:line-through;color:var(--bad)}#list .dr .d{background:var(--bad)}
+#list .n{margin-left:auto;color:var(--bad);font-size:11px}
+.cls{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;font-size:12px;user-select:none}
+.cls i{width:10px;height:10px;border-radius:2px;flex:none}.cls.off{opacity:.35}.cls span{margin-left:auto;color:var(--dim);font-size:11px}
+#stage{flex:1;position:relative;min-width:0;background:#0c0d0f}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:8px 12px;background:rgba(20,22,25,.92);border-top:1px solid var(--line)}
+#bar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+#tip{position:absolute;pointer-events:none;background:rgba(0,0,0,.85);border:1px solid var(--line);border-radius:5px;padding:3px 7px;font-size:12px;display:none;z-index:5}
+#grid{flex:1;overflow:auto;padding:12px;display:none;align-content:flex-start;flex-wrap:wrap;gap:8px}
+.cell{width:176px;position:relative;cursor:pointer;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#000}
+.cell img{display:block;width:172px;height:172px}
+.cell .c{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);font-size:11px;padding:2px 5px;display:flex;justify-content:space-between}
+.cell.x{border-color:var(--bad)}.cell.x img{opacity:.3;filter:grayscale(1)}
+.cell.x:after{content:"removed";position:absolute;top:6px;left:6px;background:var(--bad);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px}
+#pick{position:absolute;display:none;z-index:6;background:var(--panel);border:1px solid var(--acc);border-radius:8px;padding:8px;width:230px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#pick b{display:block;font-size:11px;color:var(--dim);margin-bottom:6px;font-weight:600}#pick div{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:4px;cursor:pointer;font-size:12px}#pick div:hover{background:#2c3440}#pick i{width:10px;height:10px;border-radius:2px}
+#pager{display:none;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line)}
+kbd{background:#2a2e34;border:1px solid var(--line);border-radius:4px;padding:0 5px;font:11px monospace}
+.help{color:var(--dim);font-size:12px;line-height:1.9}
+#right{flex:1;display:flex;flex-direction:column;min-width:0}
+</style></head><body>
+<header>
+  <h1 id="title">Box review</h1>
+  <div class="tabs"><button id="tImg" class="on">Image view</button><button id="tGrid">Box grid</button></div>
+  <span class="stat">Reviewed images <b id="sRv">0</b> / <span id="sImg">0</span></span>
+  <span class="stat">Removed boxes <b id="sEx" style="color:var(--bad)">0</b> / <span id="sAnn">0</span></span>
+  <span class="stat">Drawn boxes <b id="sAdd" style="color:#fff">0</b></span>
+  <span class="stat">Dropped images <b id="sDrop" style="color:var(--bad)">0</b></span>
+  <span class="sp"></span><button class="b" id="who" title="Change user name"></button><span id="save">saved</span>
+  <button class="b pri" id="exp">Export cleaned annotations</button>
+</header>
+<main>
+  <aside>
+    <div class="sec"><h2>GROUP</h2><select id="grp"></select>
+      <label style="display:flex;gap:6px;margin-top:8px;color:var(--dim);font-size:12px"><input type="checkbox" id="onlyTodo">Unreviewed only</label></div>
+    <div class="sec"><h2>CLASSES (click to show / hide)</h2><div id="cls"></div></div>
+    <div class="sec"><h2>REMOVED BOXES PER USER</h2><div id="users" class="help" style="line-height:1.6"></div></div>
+    <div id="list"></div>
+    <div class="sec help" id="help">
+      <kbd>Click</kbd> remove / restore a box<br><kbd>D</kbd><kbd>→</kbd> next &nbsp;<kbd>A</kbd><kbd>←</kbd> previous (both mark reviewed)<br>
+      <kbd>X</kbd> remove / restore all boxes in this image<br>
+      <kbd>H</kbd> hide boxes &nbsp;<kbd>Wheel</kbd> zoom &nbsp;<kbd>Drag</kbd> pan<br>
+      <kbd>F</kbd> fit &nbsp;<kbd>Z</kbd> undo<br><kbd>Shift</kbd>+<kbd>Drag</kbd> draw a new box (white)<br>Click a drawn box to delete it<br><kbd>Del</kbd> drop / restore the whole image
+    </div>
+  </aside>
+  <div id="right">
+    <div id="stage"><canvas id="cv"></canvas><div id="tip"></div><div id="pick"></div>
+      <div id="bar"><button class="b" id="prev">← Prev</button><button class="b" id="next">Next →</button>
+        <span id="pos" class="stat"></span><span class="t" id="fname"></span><span class="sp"></span>
+        <span class="stat">This image: boxes <b id="iAll">0</b>, removed <b id="iEx" style="color:var(--bad)">0</b></span>
+        <button class="b" id="allx">Remove / restore all (X)</button><button class="b" id="dropb" style="border-color:var(--bad)">Drop / restore image (Del)</button></div></div>
+    <div id="grid"></div>
+    <div id="pager"><button class="b" id="gp">← Prev page</button><span id="gpos" class="stat"></span><button class="b" id="gn">Next page →</button>
+      <span class="stat">Sort</span><select id="gsort" style="width:150px"><option value="img">image order</option><option value="small">smallest first</option><option value="big">largest first</option></select>
+      <label style="color:var(--dim);font-size:12px;display:flex;gap:5px"><input type="checkbox" id="gHideX">Hide removed</label>
+      <span class="sp"></span><span class="stat">Click: remove / restore · Shift+click: open the image · green outline = the annotated box</span></div>
+  </div>
+</main>
+<script>
+const PAL=["#ff6b6b","#ffa94d","#ffd43b","#a9e34b","#69db7c","#38d9a9","#3bc9db","#4dabf7","#748ffc","#9775fa","#da77f2","#f783ac","#e8590c","#94d82d","#22b8cf","#e599f7","#ff8787","#63e6be","#ffe066","#74c0fc"];let COL={};
+let DROP={};const drop=()=>{const i=view[cur];if(!i)return;post(DROP[i.id]?{drop_del:[i.id]}:{drop_add:[i.id]}).then(list)};
+let lastX=null,ADDED={},NADD=0,lastCls=null,rub=null;function setAdded(L){ADDED={};NADD=(L||[]).length;(L||[]).forEach(a=>(ADDED[a[1]]=ADDED[a[1]]||[]).push([a[0],a[2],a[3],a[4],a[5],a[6],a[7]]))}
+let WHO={},RWHO={},USERS={},me=localStorage.getItem('gtc_user')||'';
+function ask(){let n='';while(!n){n=(prompt('Enter your user name. It is recorded with every change you make.',me)||'').trim()}me=n;localStorage.setItem('gtc_user',me);document.getElementById('who').textContent='User: '+me}
+let D,imgs=[],byId={},annImg={},ex=new Set(),rv=new Set(),view=[],cur=0,off=new Set(),hide=false,undo=[],mode="img";
+const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");let im=new Image(),imOK=false,sc=1,ox=0,oy=0;
+fetch("/api/data").then(r=>r.json()).then(d=>{D=d;imgs=d.images;imgs.forEach(i=>{byId[i.id]=i;i.a.forEach(a=>annImg[a[0]]=i)});
+  Object.keys(d.classes).map(Number).sort((a,b)=>a-b).forEach((c,k)=>COL[c]=PAL[k%PAL.length]);
+  imgs.sort((a,b)=>a.g.localeCompare(b.g)||a.f.localeCompare(b.f,undefined,{numeric:true}));
+  ex=new Set(d.state.excluded);rv=new Set(d.state.reviewed);sEx=new Set(ex);sRv=new Set(rv);WHO=d.state.who;RWHO=d.state.rwho;USERS=d.state.users;setAdded(d.state.added);DROP=d.state.dropped||{};$('dropb').onclick=drop;if(!me)ask();else $('who').textContent='User: '+me;$('who').onclick=ask;$("title").textContent="Box review · "+d.name;document.title="Box review · "+d.name;
+  $("sImg").textContent=imgs.length;$("sAnn").textContent=imgs.reduce((s,i)=>s+i.a.length,0);
+  const gs=[...new Set(imgs.map(i=>i.g))];$("grp").innerHTML='<option value="">All ('+imgs.length+' images)</option>'+gs.map(g=>`<option>${g}</option>`).join("");
+  const cnt={};imgs.forEach(i=>i.a.forEach(a=>cnt[a[1]]=(cnt[a[1]]||0)+1));
+  $("cls").innerHTML=Object.keys(d.classes).map(Number).sort((a,b)=>a-b).map(c=>`<div class="cls" data-c="${c}"><i style="background:${COL[c]}"></i>${d.classes[c]}<span>${(cnt[c]||0).toLocaleString()}</span></div>`).join("");
+  document.querySelectorAll(".cls").forEach(e=>e.onclick=ev=>{const c=+e.dataset.c;if(ev.altKey||mode=="grid"){ // in the grid, a click selects that class only
+      const all=Object.keys(d.classes).map(Number);off=new Set(all.filter(x=>x!=c));document.querySelectorAll(".cls").forEach(q=>q.classList.toggle("off",off.has(+q.dataset.c)))}
+    else{off.has(c)?off.delete(c):off.add(c);e.classList.toggle("off")}mode=="grid"?(gpage=0,grid()):draw()});
+  filt();const first=view.findIndex(i=>!rv.has(i.id));go(first<0?0:first);stats()});
+function filt(){const g=$("grp").value,t=$("onlyTodo").checked;view=imgs.filter(i=>(!g||i.g==g)&&(!t||!rv.has(i.id)));list()}
+function list(){$("list").innerHTML=view.map((i,k)=>{const n=i.a.filter(a=>ex.has(a[0])).length;return `<div data-k="${k}" title="${rv.has(i.id)?"reviewed by "+(RWHO[i.id]||me):""}" class="${rv.has(i.id)?"rv":""}${DROP[i.id]?" dr":""}${k==cur?" cur":""}"><span class="d"></span>${i.f.split("/").pop()}${n?`<span class="n">-${n}</span>`:""}</div>`}).join("");
+  $("list").querySelectorAll("div").forEach(e=>e.onclick=()=>go(+e.dataset.k))}
+function stats(){$("users").innerHTML=Object.entries(USERS).sort((a,b)=>b[1]-a[1]).map(([u,n])=>`${u==me?"<b>"+u+"</b>":u} <span style="float:right">${n.toLocaleString()}</span>`).join("<br>")||"none yet";$("sRv").textContent=rv.size;$("sEx").textContent=ex.size;$("sAdd").textContent=NADD;$("sDrop").textContent=Object.keys(DROP).length;const i=view[cur];if(i){$("iAll").textContent=i.a.length;$("iEx").textContent=i.a.filter(a=>ex.has(a[0])).length}}
+let st=null,sEx=new Set(),sRv=new Set(),busy=false;
+function diff(){return{user:me,ex_add:[...ex].filter(x=>!sEx.has(x)),ex_del:[...sEx].filter(x=>!ex.has(x)),rv_add:[...rv].filter(x=>!sRv.has(x))}}
+function merge(S){DROP=S.dropped||{};setAdded(S.added);WHO=S.who||{};RWHO=S.rwho||{};USERS=S.users||{};const d=diff();sEx=new Set(S.excluded);sRv=new Set(S.reviewed);ex=new Set(sEx);d.ex_add.forEach(x=>ex.add(x));d.ex_del.forEach(x=>ex.delete(x));rv=new Set(sRv);d.rv_add.forEach(x=>rv.add(x))}
+function push(){const d=diff();if(!d.ex_add.length&&!d.ex_del.length&&!d.rv_add.length){$("save").textContent="saved "+new Date().toLocaleTimeString();return}
+  if(busy){st=setTimeout(push,300);return}busy=true;fetch("/api/delta",{method:"POST",body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw 0;return r.json()})
+  .then(S=>{busy=false;d.ex_add.forEach(x=>sEx.add(x));d.ex_del.forEach(x=>sEx.delete(x));d.rv_add.forEach(x=>sRv.add(x));merge(S);$("save").className="";push();stats()})
+  .catch(()=>{busy=false;$("save").textContent="save failed — retrying";$("save").className="err";st=setTimeout(push,3000)})}
+function save(){$("save").textContent="saving…";$("save").className="";clearTimeout(st);st=setTimeout(push,300)}
+function pull(){if(busy)return;fetch("/api/state").then(r=>r.json()).then(S=>{const a=ex.size,b=rv.size;merge(S);if(ex.size!=a||rv.size!=b){stats();mode=="grid"?0:(list(),draw())}}).catch(()=>{})}
+setInterval(pull,8000);
+function go(k,mark){if(!view.length){ctx.clearRect(0,0,cv.width,cv.height);return}if(mark&&view[cur]){rv.add(view[cur].id);save()}
+  cur=Math.max(0,Math.min(view.length-1,k));const i=view[cur];imOK=false;im=new Image();im.onload=()=>{imOK=true;fit();draw()};im.src="/img/"+i.id;
+  $("fname").textContent=i.f;$("pos").textContent=(cur+1)+" / "+view.length;list();const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"nearest"});stats();draw();
+  if(view[cur+1])new Image().src="/img/"+view[cur+1].id}
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);return r}
+function fit(){const r=cv.getBoundingClientRect(),i=view[cur];if(!i)return;const H=r.height-46;sc=Math.min(r.width/i.w,H/i.h);ox=(r.width-i.w*sc)/2;oy=(H-i.h*sc)/2}
+function draw(){const r=size(),i=view[cur];ctx.clearRect(0,0,r.width,r.height);if(!i)return;if(imOK)ctx.drawImage(im,ox,oy,i.w*sc,i.h*sc);if(hide){if(rub)drawAdded();return}
+  for(const a of i.a){if(off.has(a[1]))continue;const x=ox+a[2]*sc,y=oy+a[3]*sc,w=a[4]*sc,h=a[5]*sc,X=ex.has(a[0]);
+    ctx.lineWidth=X?1.5:2;ctx.setLineDash(X?[5,4]:[]);ctx.strokeStyle=X?"#ff5a5a":COL[a[1]];ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);
+    if(X){lastX=a[1];ctx.fillStyle="rgba(255,60,60,.22)";ctx.fillRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.moveTo(x+w,y);ctx.lineTo(x,y+h);ctx.stroke()}
+    if(w>26||sc>1.4){const t=D.classes[a[1]]+(X?" · "+(WHO[a[0]]||me):"");ctx.font="11px sans-serif";const tw=ctx.measureText(t).width+6;ctx.fillStyle=X?"#ff5a5a":COL[a[1]];ctx.fillRect(x,y-14,tw,14);ctx.fillStyle="#000";ctx.fillText(t,x+3,y-3)}}drawAdded()}
+function drawAdded(){const i=view[cur];if(!i)return;if(DROP[i.id]){const r=cv.getBoundingClientRect();ctx.fillStyle='rgba(120,0,0,.45)';ctx.fillRect(ox,oy,i.w*sc,i.h*sc);ctx.fillStyle='#fff';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText('DROPPED by '+DROP[i.id]+' (Del to restore)',r.width/2,60);ctx.textAlign='left'}for(const a of (ADDED[i.id]||[])){if(off.has(a[1]))continue;const x=ox+a[2]*sc,y=oy+a[3]*sc,w=a[4]*sc,h=a[5]*sc;ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeRect(x,y,w,h);ctx.lineWidth=1.5;ctx.strokeStyle=COL[a[1]];ctx.strokeRect(x,y,w,h);
+    const t='+ '+D.classes[a[1]]+' · '+a[6];ctx.font='11px sans-serif';const tw=ctx.measureText(t).width+6;ctx.fillStyle='#fff';ctx.fillRect(x,y-14,tw,14);ctx.fillStyle='#000';ctx.fillText(t,x+3,y-3)}
+  if(rub){ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.strokeStyle='#fff';ctx.strokeRect(Math.min(rub.x0,rub.x1),Math.min(rub.y0,rub.y1),Math.abs(rub.x1-rub.x0),Math.abs(rub.y1-rub.y0));ctx.setLineDash([])}}
+function pickAdded(px,py){const i=view[cur];if(!i||hide)return null;const x=(px-ox)/sc,y=(py-oy)/sc,m=3/sc;let b=null;for(const a of (ADDED[i.id]||[])){if(x>=a[2]-m&&x<=a[2]+a[4]+m&&y>=a[3]-m&&y<=a[3]+a[5]+m&&(!b||a[4]*a[5]<b[4]*b[5]))b=a}return b}
+function post(d){d.user=me;$('save').textContent='saving…';return fetch('/api/delta',{method:'POST',body:JSON.stringify(d)}).then(r=>r.json()).then(S=>{merge(S);stats();draw();$('save').textContent='saved '+new Date().toLocaleTimeString()}).catch(()=>{$('save').textContent='save failed';$('save').className='err'})}
+function chooser(px,py,box){const i=view[cur],p=$('pick'),cs=[...document.querySelectorAll('.cls')].map(e=>+e.dataset.c);if(lastCls!=null){cs.splice(cs.indexOf(lastCls),1);cs.unshift(lastCls)}
+  p.innerHTML='<b>Class of the new box (Esc to cancel)</b>'+cs.map(c=>`<div data-c="${c}"><i style="background:${COL[c]}"></i>${D.classes[c]}</div>`).join('');p.style.display='block';const r=cv.getBoundingClientRect();p.style.left=Math.min(px+10,r.width-240)+'px';p.style.top=Math.max(4,Math.min(py,r.height-p.offsetHeight-56))+'px';
+  p.querySelectorAll('div').forEach(e=>e.onclick=()=>{lastCls=+e.dataset.c;p.style.display='none';rub=null;post({add_new:[{image_id:i.id,category_id:lastCls,bbox:box}]})})}
+function pick(px,py){const i=view[cur];if(!i||hide)return null;const x=(px-ox)/sc,y=(py-oy)/sc,m=3/sc;let b=null;
+  for(const a of i.a){if(off.has(a[1]))continue;if(x>=a[2]-m&&x<=a[2]+a[4]+m&&y>=a[3]-m&&y<=a[3]+a[5]+m&&(!b||a[4]*a[5]<b[4]*b[5]))b=a}return b}
+function tog(ids,force){const on=force!==undefined?force:!ids.every(id=>ex.has(id));undo.push({ids:[...ids],prev:ids.map(id=>ex.has(id))});if(undo.length>200)undo.shift();
+  ids.forEach(id=>on?ex.add(id):ex.delete(id));save();stats();list();draw()}
+let drag=null;cv.onmousedown=e=>{$('pick').style.display='none';if(e.shiftKey){rub={x0:e.offsetX,y0:e.offsetY,x1:e.offsetX,y1:e.offsetY,on:true};return}rub=null;drag={x:e.offsetX,y:e.offsetY,ox,oy,mv:false}};
+cv.onmousemove=e=>{if(rub&&rub.on){rub.x1=e.offsetX;rub.y1=e.offsetY;draw();return}if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.mv=true;if(drag.mv){ox=drag.ox+dx;oy=drag.oy+dy;draw()}}
+  const a=pick(e.offsetX,e.offsetY),t=$("tip");if(a&&!(drag&&drag.mv)){t.style.display="block";t.style.left=(e.offsetX+14)+"px";t.style.top=(e.offsetY+14)+"px";
+    t.textContent=D.classes[a[1]]+" · "+Math.round(a[4])+"×"+Math.round(a[5])+"px"+(ex.has(a[0])?" · removed by "+(WHO[a[0]]||me):"")}else t.style.display="none"};
+window.onmouseup=e=>{if(rub&&rub.on){rub.on=false;const i=view[cur],x0=Math.max(0,(Math.min(rub.x0,rub.x1)-ox)/sc),y0=Math.max(0,(Math.min(rub.y0,rub.y1)-oy)/sc),x1=Math.min(i.w,(Math.max(rub.x0,rub.x1)-ox)/sc),y1=Math.min(i.h,(Math.max(rub.y0,rub.y1)-oy)/sc);
+    if(x1-x0<3||y1-y0<3){rub=null;draw();return}if(lastX!=null&&lastCls==null)lastCls=lastX;chooser(e.clientX-cv.getBoundingClientRect().left,e.clientY-cv.getBoundingClientRect().top,[x0,y0,x1-x0,y1-y0].map(v=>Math.round(v*10)/10));return}
+  if(drag&&!drag.mv&&e.target==cv){const n=pickAdded(drag.x,drag.y);if(n){if(confirm('Delete this drawn box?'))post({add_del:[n[0]]})}else{const a=pick(drag.x,drag.y);if(a)tog([a[0]])}}drag=null};
+cv.onwheel=e=>{e.preventDefault();const k=e.deltaY<0?1.2:1/1.2,n=Math.max(.2,Math.min(12,sc*k));ox=e.offsetX-(e.offsetX-ox)*n/sc;oy=e.offsetY-(e.offsetY-oy)*n/sc;sc=n;draw()};
+window.onresize=()=>{fit();draw()};
+const allx=()=>{const i=view[cur];if(i)tog(i.a.filter(a=>!off.has(a[1])).map(a=>a[0]))};
+$("prev").onclick=()=>go(cur-1,true);$("next").onclick=()=>go(cur+1,true);$("allx").onclick=allx;
+$("grp").onchange=()=>{filt();cur=0;go(0);if(mode=="grid"){gpage=0;grid()}};$("onlyTodo").onchange=()=>{filt();go(0)};
+document.onkeydown=e=>{if(e.target.tagName=="SELECT"||e.target.tagName=="INPUT")return;const k=e.key.toLowerCase();
+  if(e.key=="Escape"){$('pick').style.display='none';rub=null;draw();return}if(k=="z"){const u=undo.pop();if(u){u.ids.forEach((id,j)=>u.prev[j]?ex.add(id):ex.delete(id));save();stats();list();mode=="grid"?grid():draw()}return}
+  if(mode=="grid"){if(k=="d"||k=="arrowright")$("gn").click();if(k=="a"||k=="arrowleft")$("gp").click();return}
+  if(k=="d"||k=="arrowright")go(cur+1,true);else if(k=="a"||k=="arrowleft")go(cur-1,true);else if(k=="x")allx();else if(e.key=="Delete")drop();else if(k=="h"){hide=!hide;draw()}else if(k=="f"){fit();draw()}};
+// ── box grid
+let gpage=0;const PER=96;
+function gitems(){const g=$("grp").value,s=$("gsort").value,hx=$("gHideX").checked;let L=[];for(const i of imgs){if(g&&i.g!=g)continue;for(const a of i.a)if(!off.has(a[1])&&!(hx&&ex.has(a[0])))L.push(a)}
+  if(s=="small")L.sort((a,b)=>a[4]*a[5]-b[4]*b[5]);if(s=="big")L.sort((a,b)=>b[4]*b[5]-a[4]*a[5]);return L}
+function grid(){const L=gitems(),n=Math.max(1,Math.ceil(L.length/PER));gpage=Math.max(0,Math.min(n-1,gpage));$("gpos").textContent=(gpage+1)+" / "+n+" ("+L.length.toLocaleString()+" boxes)";
+  $("grid").innerHTML=L.slice(gpage*PER,gpage*PER+PER).map(a=>`<div class="cell${ex.has(a[0])?" x":""}" data-id="${a[0]}"><img loading="lazy" src="/crop/${a[0]}"><div class="c"><span style="color:${COL[a[1]]}">${D.classes[a[1]]}</span><span>${ex.has(a[0])?(WHO[a[0]]||me)+" · ":""}${Math.round(a[4])}×${Math.round(a[5])}</span></div></div>`).join("");
+  $("grid").scrollTop=0;$("grid").querySelectorAll(".cell").forEach(e=>e.onclick=ev=>{const id=+e.dataset.id;if(ev.shiftKey){const i=annImg[id];setMode("img");$("grp").value="";$("onlyTodo").checked=false;filt();go(view.indexOf(i));return}
+    const on=!ex.has(id);undo.push({ids:[id],prev:[!on]});on?ex.add(id):ex.delete(id);e.classList.toggle("x",on);save();stats()})}
+$("gp").onclick=()=>{gpage--;grid()};$("gn").onclick=()=>{gpage++;grid()};$("gsort").onchange=()=>{gpage=0;grid()};$("gHideX").onchange=()=>{gpage=0;grid()};
+function setMode(m){mode=m;$("tImg").classList.toggle("on",m=="img");$("tGrid").classList.toggle("on",m=="grid");$("stage").style.display=m=="img"?"block":"none";
+  $("grid").style.display=m=="grid"?"flex":"none";$("pager").style.display=m=="grid"?"flex":"none";$("list").style.display=m=="img"?"block":"none";
+  $("help").innerHTML=m=="img"?$("help").dataset.h:'In the grid, clicking a class shows <b>only that class</b>.<br><kbd>D</kbd> next page &nbsp;<kbd>A</kbd> previous page &nbsp;<kbd>Z</kbd> undo';
+  if(m=="grid"){gpage=0;grid()}else{list();fit();draw()}}
+$("help").dataset.h=$("help").innerHTML;$("tImg").onclick=()=>setMode("img");$("tGrid").onclick=()=>setMode("grid");
+$("exp").onclick=()=>fetch("/api/export",{method:"POST",body:"{}"}).then(r=>r.json()).then(o=>alert(Object.entries(o).map(([k,v])=>k+"\n  "+v.images+" images, "+v.boxes+" boxes\n  "+v.path).join("\n\n")));
+</script></body></html>

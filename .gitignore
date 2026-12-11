@@ -1,0 +1,8 @@
+demo/
+__pycache__/
+*.pyc
+.token
+state*.json
+_jpg_cache/
+*.tsv
+gt_cleaned*.json
